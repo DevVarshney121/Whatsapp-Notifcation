@@ -89,7 +89,7 @@ export default function FeesTab({
         setExportNote(type === "pdf" ? "PDF downloaded!" : "Image downloaded!");
       setTimeout(() => setExportNote(""), 3000);
     } catch {
-      setExportNote("Export fail hua. Dubara try karein.");
+      setExportNote("Export failed. Please try again.");
     } finally {
       setExportBusy("");
     }
@@ -97,7 +97,7 @@ export default function FeesTab({
 
   return (
     <div className="space-y-3.5 pb-6">
-      {/* Tactile Glass KPI Cards (Inspired by Reference Images 3 & 4) */}
+      {/* Tactile Glass KPI Cards */}
       <div className="grid grid-cols-3 gap-2.5">
         <button
           type="button"
@@ -157,7 +157,7 @@ export default function FeesTab({
                 Owner Report ({monthLabel})
               </p>
               <p className="text-[10px] text-slate-500">
-                Name, Number, Room & Monthly Fee PDF/Image bhejein
+                Export Name, Phone, Room & Monthly Fee as PDF or Image
               </p>
             </div>
             {exportNote && (
@@ -214,7 +214,7 @@ export default function FeesTab({
               disabled={Boolean(exportBusy)}
               onClick={() => runExport("pdf", true)}
               className="skeuo-dark-btn py-2 px-2.5 rounded-xl text-[11px] font-bold inline-flex items-center justify-center gap-1.5"
-              title="Share PDF directly to Owner on WhatsApp (Mobile)"
+              title="Share PDF directly with the Owner via WhatsApp"
             >
               <Share2 className="w-3.5 h-3.5" />
               {exportBusy === "pdf-share" ? "..." : "Share"}
@@ -228,10 +228,10 @@ export default function FeesTab({
         <div className="skeuo-card rounded-[22px] p-3.5 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xs font-extrabold text-slate-900">
-              {unpaidStudents.length} Students ki {monthLabel} fee pending hai
+              {unpaidStudents.length} {unpaidStudents.length === 1 ? "student has" : "students have"} pending fees for {monthLabel}
             </p>
             <p className="text-[11px] text-slate-500 truncate">
-              Search & jump ke saath fast WhatsApp reminders bhejein
+              Send personalized WhatsApp reminders with quick search & jump
             </p>
           </div>
           <button
@@ -253,7 +253,7 @@ export default function FeesTab({
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Student name, number ya room..."
+            placeholder="Search by name, phone, or room..."
             className="w-full skeuo-card rounded-2xl pl-9 pr-3 py-2.5 text-xs text-slate-900 outline-none focus:ring-2 focus:ring-emerald-500/30"
           />
         </div>
@@ -298,15 +298,15 @@ export default function FeesTab({
         <div className="skeuo-card rounded-[24px] p-8 text-center">
           <p className="text-sm font-bold text-slate-700">
             {students.length === 0
-              ? "Abhi koi student add nahi hai"
+              ? "No students added yet"
               : listView === "unpaid"
-              ? `Wah! ${monthLabel} me sabhi students ki fee submit ho gayi!`
-              : `${monthLabel} me abhi kisi ki fee submit mark nahi hui`}
+              ? `All students have submitted their fees for ${monthLabel}!`
+              : `No fees marked as paid for ${monthLabel} yet`}
           </p>
           <p className="text-xs text-slate-400 mt-1">
             {students.length === 0
-              ? "Upar '+ Add' button dabakar apna pehla student ya 50+ students ek saath add karein."
-              : "Switch tabs ya search filter check karein."}
+              ? "Tap '+ Add' above to add a student or bulk paste 50+ students at once."
+              : "Try switching tabs or clearing your search filter."}
           </p>
         </div>
       ) : (
@@ -338,7 +338,7 @@ export default function FeesTab({
                     </h3>
                     {student.room_no && (
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
-                        Rm {student.room_no}
+                        Room {student.room_no}
                       </span>
                     )}
                     {hasCustom && !isPaid && (
@@ -375,7 +375,7 @@ export default function FeesTab({
                         type="button"
                         onClick={() => onOpenCustomModal(student, "fee", defaultPreview)}
                         className="text-slate-500 hover:text-amber-700 inline-flex items-center gap-0.5 font-semibold"
-                        title="Is student ke liye alag message set karein"
+                        title="Set a custom message for this student"
                       >
                         <MessageSquare className="w-3 h-3" />
                         {hasCustom ? "Edit Custom" : "Custom Msg"}
@@ -410,7 +410,7 @@ export default function FeesTab({
                     className="shrink-0 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-bold text-slate-600 inline-flex items-center gap-1"
                   >
                     <Undo2 className="w-3.5 h-3.5" />
-                    {isBusy ? "..." : "Unpaid"}
+                    {isBusy ? "..." : "Mark Unpaid"}
                   </button>
                 ) : (
                   <button

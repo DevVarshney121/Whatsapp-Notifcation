@@ -4,8 +4,8 @@ import { useState } from "react";
 import { RotateCcw, Sparkles, X } from "lucide-react";
 
 /**
- * Lets the PG owner write an individual custom message for ONE specific student
- * (e.g., 10 students get custom messages while the rest get the saved default message).
+ * Lets the PG owner write an individual custom message for one specific student
+ * while the remaining students receive the saved default message.
  */
 export default function CustomMessageModal({
   student,
@@ -38,13 +38,13 @@ export default function CustomMessageModal({
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data?.error || "Save nahi ho paya.");
+        setError(data?.error || "Could not save custom message.");
         return;
       }
       onSaved();
       onClose();
     } catch {
-      setError("Network error.");
+      setError("Network error. Please try again.");
     } finally {
       setSaving(false);
     }
@@ -77,7 +77,7 @@ export default function CustomMessageModal({
         </div>
 
         <p className="text-[11px] text-slate-500 mb-2">
-          Yeh message sirf <strong>{student.name}</strong> ko jayega. Baaki sabhi students ko aapka saved default message hi jayega.
+          This custom message will be sent only to <strong>{student.name}</strong>. All other students will receive your saved default message.
         </p>
 
         {error && (
@@ -90,7 +90,7 @@ export default function CustomMessageModal({
           rows={5}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Is student ke liye apna alag message likhein..."
+          placeholder="Write a custom message for this student..."
           className="w-full skeuo-inset rounded-2xl p-3.5 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-amber-500/30"
         />
 

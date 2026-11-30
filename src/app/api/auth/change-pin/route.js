@@ -7,12 +7,12 @@ import {
 
 /**
  * POST /api/auth/change-pin
- * Allows the unlocked admin to change the 4-digit PIN directly from History/Settings.
+ * Allows the unlocked admin to change the 4-digit PIN directly from Settings.
  */
 export async function POST(request) {
   const auth = await getAuthenticatedContext();
   if (!auth) {
-    return NextResponse.json({ error: "App locked." }, { status: 401 });
+    return NextResponse.json({ error: "App is locked." }, { status: 401 });
   }
 
   const { supabase, userId } = auth;
@@ -24,7 +24,7 @@ export async function POST(request) {
 
     if (!/^\d{4}$/.test(currentPin) || !/^\d{4}$/.test(newPin)) {
       return NextResponse.json(
-        { error: "Current aur Naya PIN dono 4 digits ke hone chahiye." },
+        { error: "Both current PIN and new PIN must be 4 digits." },
         { status: 400 }
       );
     }
@@ -39,7 +39,7 @@ export async function POST(request) {
     const activeHash = settings?.custom_pin_hash || fallbackHash;
 
     if (!verifySecretHash(currentPin, activeHash)) {
-      return NextResponse.json({ error: "Purana PIN galat hai." }, { status: 401 });
+      return NextResponse.json({ error: "Current PIN is incorrect." }, { status: 401 });
     }
 
     const { error } = await supabase
@@ -54,7 +54,7 @@ export async function POST(request) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    return NextResponse.json({ ok: true, message: "PIN successfully update ho gaya!" });
+    return NextResponse.json({ ok: true, message: "PIN updated successfully!" });
   } catch (err) {
     return NextResponse.json(
       { error: err?.message || "PIN update failed." },

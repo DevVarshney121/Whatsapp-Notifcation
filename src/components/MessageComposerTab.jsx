@@ -18,8 +18,8 @@ import { formatMonthLabel } from "@/lib/months";
 
 /**
  * Reusable Message Composer & Audience Selector for BOTH:
- * - "fee" mode: Monthly Fee Reminder + Form Link + Unpaid Students (10 custom, 40 same!)
- * - "notice" mode: Important PG Updates/Notices (All Students OR Selected Students!)
+ * - "fee" mode: Monthly Fee Reminder + Form Link + Unpaid Students (custom overrides for selected students)
+ * - "notice" mode: Important PG Updates/Notices (all students or selected students)
  */
 export default function MessageComposerTab({
   mode, // "fee" | "notice"
@@ -34,7 +34,6 @@ export default function MessageComposerTab({
   const isFee = mode === "fee";
   const monthLabel = formatMonthLabel(month);
 
-  // Target list: Fee mode targets Unpaid students; Notice mode targets All active students
   const baseStudents = isFee
     ? students.filter((s) => s.fee_status === "unpaid")
     : students;
@@ -76,7 +75,7 @@ export default function MessageComposerTab({
     const ok = await onSaveSettings(payload);
     setSaving(false);
     if (ok) {
-      setSavedNotice("Message & Link saved!");
+      setSavedNotice("Message & link saved!");
       setTimeout(() => setSavedNotice(""), 2500);
     }
   }
@@ -139,8 +138,8 @@ export default function MessageComposerTab({
               </h2>
               <p className="text-[11px] text-slate-500">
                 {isFee
-                  ? "Save karein — sabhi Unpaid students ko unke naam ke saath jayega"
-                  : "All ya selected students ko important notice bhejein"}
+                  ? "Save once to send personalized messages with each unpaid student's name"
+                  : "Send important announcements to all or selected students"}
               </p>
             </div>
           </div>
@@ -154,7 +153,7 @@ export default function MessageComposerTab({
           rows={4}
           value={templateText}
           onChange={(e) => setTemplateText(e.target.value)}
-          placeholder="Apna WhatsApp message yahan likhein..."
+          placeholder="Write your WhatsApp message here..."
           className="w-full skeuo-inset rounded-2xl p-3 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-emerald-500/30"
         />
 
@@ -188,7 +187,7 @@ export default function MessageComposerTab({
           <div className="flex items-center justify-between mb-1.5">
             <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700">
               <Link2 className="w-3.5 h-3.5 text-emerald-700" />
-              Form / Payment Link (Student click karke open karega)
+              Form / Payment Link (clickable in WhatsApp)
             </label>
             <label className="inline-flex items-center gap-1.5 cursor-pointer">
               <input
@@ -204,7 +203,7 @@ export default function MessageComposerTab({
             type="url"
             value={linkText}
             onChange={(e) => setLinkText(e.target.value)}
-            placeholder="https://forms.gle/... ya apna payment form link daalein"
+            placeholder="https://forms.gle/... or paste your payment link"
             className="w-full skeuo-inset rounded-xl px-3 py-2 text-xs text-slate-900 outline-none focus:ring-2 focus:ring-emerald-500/30"
           />
         </div>
@@ -219,7 +218,7 @@ export default function MessageComposerTab({
               className="accent-emerald-700 w-3.5 h-3.5"
             />
             <span className="text-[11px] font-medium text-slate-600">
-              Har message me Student Name auto lagayein
+              Automatically include student&apos;s name at the top
             </span>
           </label>
 
@@ -246,12 +245,12 @@ export default function MessageComposerTab({
             Sample WhatsApp Preview ({sampleStudent.name}):
           </p>
           <p className="text-xs text-slate-700 whitespace-pre-wrap leading-relaxed">
-            {samplePreview || "Upar message likhein..."}
+            {samplePreview || "Write a message above to see the preview..."}
           </p>
         </div>
       </div>
 
-      {/* Custom Per-Student Overrides + Selection Card ("10 ko alag, baaki 40 ko same") */}
+      {/* Custom Per-Student Overrides + Selection Card */}
       <div className="skeuo-card rounded-[24px] p-4">
         <div className="flex items-center justify-between gap-2 mb-2">
           <div>
@@ -261,7 +260,7 @@ export default function MessageComposerTab({
                 : `Select Students (${selectedList.length}/${baseStudents.length})`}
             </h3>
             <p className="text-[11px] text-slate-500">
-              Kisi bhi student ke aage <strong>Custom</strong> dabakar uska alag message set karein!
+              Tap <strong>Custom</strong> next to any student to set an individual message for them.
             </p>
           </div>
           {customCount > 0 && (
@@ -284,7 +283,7 @@ export default function MessageComposerTab({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Name, number ya room search..."
+              placeholder="Search by name, phone, or room..."
               className="w-full skeuo-inset rounded-xl pl-8 pr-3 py-2 text-xs text-slate-900 outline-none"
             />
           </div>
@@ -308,8 +307,8 @@ export default function MessageComposerTab({
         {filteredStudents.length === 0 ? (
           <div className="text-center py-6 text-xs text-slate-400">
             {isFee
-              ? "Is month koi unpaid student nahi bacha!"
-              : "Abhi koi student add nahi hai. Fees tab se student add karein."}
+              ? "No unpaid students remaining for this month!"
+              : "No students added yet. Add students from the Fees tab."}
           </div>
         ) : (
           <div className="space-y-2 max-h-[300px] overflow-y-auto phone-scroll pr-1">
@@ -357,7 +356,7 @@ export default function MessageComposerTab({
                       </div>
                       <p className="text-[11px] text-slate-500 font-mono truncate">
                         +{student.phone}
-                        {student.room_no ? ` • Rm ${student.room_no}` : ""}
+                        {student.room_no ? ` • Room ${student.room_no}` : ""}
                       </p>
                     </div>
                   </label>
@@ -388,7 +387,7 @@ export default function MessageComposerTab({
           className="mt-4 w-full skeuo-dark-btn py-3.5 rounded-full text-xs font-bold inline-flex items-center justify-center gap-2 disabled:opacity-40"
         >
           <Send className="w-3.5 h-3.5" />
-          Start WhatsApp Queue ({selectedList.length} Students)
+          Start WhatsApp Queue ({selectedList.length} {selectedList.length === 1 ? "Student" : "Students"})
           {customCount > 0 ? ` • ${customCount} Custom` : ""}
         </button>
       </div>

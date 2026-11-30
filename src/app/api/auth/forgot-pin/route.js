@@ -17,7 +17,6 @@ import { cleanPhoneNumber } from "@/lib/whatsapp";
 async function sendOtpToOwnerPhone(ownerPhone, otp) {
   const tenDigit = ownerPhone.slice(-10);
 
-  // 1. Fast2SMS (Popular in India)
   if (process.env.FAST2SMS_API_KEY) {
     const res = await fetch("https://www.fast2sms.com/dev/bulkV2", {
       method: "POST",
@@ -35,12 +34,11 @@ async function sendOtpToOwnerPhone(ownerPhone, otp) {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || data?.return === false) {
-      throw new Error(data?.message?.[0] || data?.message || "Fast2SMS send failed.");
+      throw new Error(data?.message?.[0] || data?.message || "Fast2SMS delivery failed.");
     }
     return "SMS (Fast2SMS)";
   }
 
-  // 2. Twilio SMS
   if (
     process.env.TWILIO_ACCOUNT_SID &&
     process.env.TWILIO_AUTH_TOKEN &&
@@ -63,12 +61,11 @@ async function sendOtpToOwnerPhone(ownerPhone, otp) {
     });
     if (!res.ok) {
       const errData = await res.json().catch(() => ({}));
-      throw new Error(errData?.message || "Twilio SMS send failed.");
+      throw new Error(errData?.message || "Twilio SMS delivery failed.");
     }
     return "SMS (Twilio)";
   }
 
-  // 3. Official Meta WhatsApp Cloud API (if configured)
   if (process.env.WHATSAPP_CLOUD_TOKEN && process.env.WHATSAPP_PHONE_NUMBER_ID) {
     const templateName = process.env.WHATSAPP_OTP_TEMPLATE || "pin_reset_otp";
     const res = await fetch(
@@ -98,7 +95,7 @@ async function sendOtpToOwnerPhone(ownerPhone, otp) {
     );
     if (!res.ok) {
       const errData = await res.json().catch(() => ({}));
-      throw new Error(errData?.error?.message || "WhatsApp Cloud API send failed.");
+      throw new Error(errData?.error?.message || "WhatsApp Cloud API delivery failed.");
     }
     return "WhatsApp Cloud API";
   }
@@ -137,7 +134,7 @@ export async function POST(request) {
       const inputPhone = cleanPhoneNumber(body?.phone);
       if (!inputPhone || inputPhone.slice(-10) !== configuredOwnerPhone.slice(-10)) {
         return NextResponse.json(
-          { error: "Sirf registered owner number (8006234586) par hi OTP bheja ja sakta hai." },
+          { error: "OTPs can only be sent to the registered owner number (8006234586)." },
           { status: 403 }
         );
       }
@@ -150,7 +147,7 @@ export async function POST(request) {
           {
             providerMissing: true,
             error:
-              "SMS OTP provider configured nahi hai. Vercel Environment Variables me FAST2SMS_API_KEY (ya Twilio / WHATSAPP_CLOUD_TOKEN) add karein, ya Recovery Code use karein.",
+              "SMS OTP provider is not configured. Add FAST2SMS_API_KEY (or Twilio / WHATSAPP_CLOUD_TOKEN) in Vercel Environment Variables, or use your Recovery Code.",
           },
           { status: 503 }
         );
@@ -173,7 +170,7 @@ export async function POST(request) {
 
       return NextResponse.json({
         ok: true,
-        message: `OTP +91 ${configuredOwnerPhone.slice(-10)} par ${channel} se bhej diya gaya hai (5 min valid).`,
+        message: `OTP sent to +91 ${configuredOwnerPhone.slice(-10)} via ${channel} (valid for 5 minutes).`,
       });
     }
 
@@ -182,24 +179,24 @@ export async function POST(request) {
       const newPin = String(body?.new_pin || "").trim();
 
       if (!/^\d{6}$/.test(otp)) {
-        return NextResponse.json({ error: "6-digit OTP daalein." }, { status: 400 });
+        return NextResponse.json({ error: "Please enter a valid 6-digit OTP." }, { status: 400 });
       }
       if (!/^\d{4}$/.test(newPin)) {
-        return NextResponse.json({ error: "Naya PIN exactly 4 digits ka hona chahiye." }, { status: 400 });
+        return NextResponse.json({ error: "New PIN must be exactly 4 digits." }, { status: 400 });
       }
 
       if (!settings?.otp_hash || !settings?.otp_expires_at) {
-        return NextResponse.json({ error: "Pehle Send OTP dabayein." }, { status: 400 });
+        return NextResponse.json({ error: "Please click Send OTP first." }, { status: 400 });
       }
       if ((settings.otp_attempts || 0) >= 5) {
         return NextResponse.json(
-          { error: "Zyada galat attempts ho gaye. Naya OTP bhejein." },
+          { error: "Too many incorrect attempts. Please request a new OTP." },
           { status: 429 }
         );
       }
       if (new Date(settings.otp_expires_at).getTime() < Date.now()) {
         return NextResponse.json(
-          { error: "OTP expire ho gaya hai. Naya OTP bhejein." },
+          { error: "This OTP has expired. Please request a new OTP." },
           { status: 400 }
         );
       }
@@ -209,7 +206,7 @@ export async function POST(request) {
           .from("app_settings")
           .update({ otp_attempts: (settings.otp_attempts || 0) + 1 })
           .eq("owner_id", userId);
-        return NextResponse.json({ error: "Galat OTP hai." }, { status: 401 });
+        return NextResponse.json({ error: "Incorrect OTP. Please try again." }, { status: 401 });
       }
 
       const { error: saveErr } = await supabase
@@ -229,7 +226,7 @@ export async function POST(request) {
 
       return NextResponse.json({
         ok: true,
-        message: "Naya 4-digit PIN set ho gaya! Ab naye PIN se unlock karein.",
+        message: "New 4-digit PIN has been set! You can now unlock the app.",
       });
     }
 
@@ -242,16 +239,16 @@ export async function POST(request) {
         return NextResponse.json(
           {
             error:
-              "RECOVERY_CODE Vercel/.env.local me set nahi hai. Setting me jakar RECOVERY_CODE add karein ya SMS OTP use karein.",
+              "RECOVERY_CODE is not configured in Vercel or .env.local. Please set RECOVERY_CODE in environment variables or use SMS OTP.",
           },
           { status: 503 }
         );
       }
       if (!/^\d{4}$/.test(newPin)) {
-        return NextResponse.json({ error: "Naya PIN 4 digits ka hona chahiye." }, { status: 400 });
+        return NextResponse.json({ error: "New PIN must be exactly 4 digits." }, { status: 400 });
       }
       if (!verifySecretHash(code, hashSecret(expectedCode))) {
-        return NextResponse.json({ error: "Galat Recovery Code hai." }, { status: 401 });
+        return NextResponse.json({ error: "Incorrect Recovery Code." }, { status: 401 });
       }
 
       const { error: saveErr } = await supabase
@@ -271,7 +268,7 @@ export async function POST(request) {
 
       return NextResponse.json({
         ok: true,
-        message: "Naya 4-digit PIN set ho gaya! Ab naye PIN se unlock karein.",
+        message: "New 4-digit PIN has been set! You can now unlock the app.",
       });
     }
 

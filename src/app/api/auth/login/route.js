@@ -17,10 +17,10 @@ export async function POST(request) {
     const submittedPin = String(body?.pin || "").trim();
 
     if (!/^\d{4}$/.test(submittedPin)) {
-      return NextResponse.json({ error: "4-digit PIN daalein." }, { status: 400 });
+      return NextResponse.json({ error: "Please enter a valid 4-digit PIN." }, { status: 400 });
     }
 
-    // Check if user changed their PIN via Forgot/Change PIN (stored hashed in Supabase)
+    // Check if the owner updated their PIN via Forgot/Change PIN (stored hashed in Supabase)
     const { supabase: statelessClient, userId } = await signInStatelessAdmin();
     const { data: settings } = await statelessClient
       .from("app_settings")
@@ -33,7 +33,7 @@ export async function POST(request) {
 
     if (!verifySecretHash(submittedPin, activePinHash)) {
       return NextResponse.json(
-        { error: "Galat PIN hai. Kripya sahi 4-digit PIN daalein." },
+        { error: "Incorrect PIN. Please enter the correct 4-digit PIN." },
         { status: 401 }
       );
     }

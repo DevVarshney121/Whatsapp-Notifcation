@@ -48,7 +48,7 @@ export default function MobileAppShell({ initialAuthenticated }) {
       }
       const data = await res.json();
       if (!res.ok) {
-        setError(data?.error || "Data load nahi ho paya.");
+        setError(data?.error || "Failed to load data.");
         return;
       }
       setError("");
@@ -56,7 +56,7 @@ export default function MobileAppShell({ initialAuthenticated }) {
       setStudents(data.students || []);
       setLogs(data.logs || []);
     } catch {
-      setError("Server connect nahi ho pa raha.");
+      setError("Could not connect to the server.");
     } finally {
       setLoading(false);
     }
@@ -84,7 +84,7 @@ export default function MobileAppShell({ initialAuthenticated }) {
         const data = await res.json();
         if (!active) return;
         if (!res.ok) {
-          setError(data?.error || "Data load nahi ho paya.");
+          setError(data?.error || "Failed to load data.");
         } else {
           setError("");
           setSettings(data.settings);
@@ -95,7 +95,7 @@ export default function MobileAppShell({ initialAuthenticated }) {
       })
       .catch(() => {
         if (!active) return;
-        setError("Server connect nahi ho pa raha.");
+        setError("Could not connect to the server.");
         setLoading(false);
       });
     return () => {
@@ -111,7 +111,7 @@ export default function MobileAppShell({ initialAuthenticated }) {
     });
     const data = await res.json();
     if (!res.ok) {
-      setError(data?.error || "Settings save nahi hui.");
+      setError(data?.error || "Failed to save settings.");
       return false;
     }
     setSettings(data.settings);
@@ -135,7 +135,7 @@ export default function MobileAppShell({ initialAuthenticated }) {
   }
 
   async function handleDeleteStudent(student) {
-    const confirmed = window.confirm(`Kya aap ${student.name} ko list se delete karna chahte hain?`);
+    const confirmed = window.confirm(`Are you sure you want to remove ${student.name} from the list?`);
     if (!confirmed) return;
     const res = await fetch(`/api/students?id=${student.id}`, { method: "DELETE" });
     if (res.ok) {

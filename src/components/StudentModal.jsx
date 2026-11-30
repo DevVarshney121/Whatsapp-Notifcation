@@ -4,8 +4,8 @@ import { useState } from "react";
 import { UserPlus, Users, X } from "lucide-react";
 
 /**
- * Modal for Adding 1 Student, Editing a Student, or Bulk Pasting 50-100+ Students at once.
- * Zero Google Sheets needed — everything goes directly to Supabase backend!
+ * Modal for adding 1 student, editing a student, or bulk-pasting 50–100+ students at once.
+ * Zero Google Sheets needed — everything is saved directly in Supabase.
  */
 export default function StudentModal({ initialStudent, onClose, onSaved }) {
   const isEditing = Boolean(initialStudent?.id);
@@ -39,13 +39,13 @@ export default function StudentModal({ initialStudent, onClose, onSaved }) {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data?.error || "Student save nahi ho paya.");
+        setError(data?.error || "Could not save student.");
         return;
       }
       onSaved();
       onClose();
     } catch {
-      setError("Network error. Dubara try karein.");
+      setError("Network error. Please try again.");
     } finally {
       setSaving(false);
     }
@@ -71,7 +71,7 @@ export default function StudentModal({ initialStudent, onClose, onSaved }) {
     });
 
     if (parsed.length === 0) {
-      setError("Kam se kam 1 student ki line daalein.");
+      setError("Please enter at least one student line.");
       return;
     }
 
@@ -84,13 +84,13 @@ export default function StudentModal({ initialStudent, onClose, onSaved }) {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data?.error || "Bulk import fail hua.");
+        setError(data?.error || "Bulk import failed.");
         return;
       }
       onSaved();
       onClose();
     } catch {
-      setError("Network error. Dubara try karein.");
+      setError("Network error. Please try again.");
     } finally {
       setSaving(false);
     }
@@ -110,7 +110,7 @@ export default function StudentModal({ initialStudent, onClose, onSaved }) {
                 {isEditing ? "Edit Student" : "Add PG Students"}
               </h2>
               <p className="text-[11px] text-slate-500">
-                {isEditing ? "Student ki details update karein" : "Directly saved in Supabase"}
+                {isEditing ? "Update student details" : "Saved directly in Supabase"}
               </p>
             </div>
           </div>
@@ -135,7 +135,7 @@ export default function StudentModal({ initialStudent, onClose, onSaved }) {
                   : "text-slate-500 hover:text-slate-800"
               }`}
             >
-              1 Student Add
+              Add 1 Student
             </button>
             <button
               type="button"
@@ -236,7 +236,7 @@ export default function StudentModal({ initialStudent, onClose, onSaved }) {
           <form onSubmit={handleSaveBulk} className="space-y-3">
             <div>
               <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                Har line me ek student likhein (Name, Number, Room, Fee)
+                Enter one student per line (Name, Phone, Room, Fee)
               </label>
               <textarea
                 rows={6}
@@ -246,7 +246,7 @@ export default function StudentModal({ initialStudent, onClose, onSaved }) {
                 className="w-full skeuo-inset rounded-xl px-3.5 py-2.5 text-xs font-mono text-slate-900 outline-none focus:ring-2 focus:ring-emerald-500/30"
               />
               <p className="text-[11px] text-slate-400 mt-1">
-                Sirf Name aur Phone bhi kaafi hai (Room aur Fee optional hain).
+                Only Name and Phone are required (Room and Fee are optional).
               </p>
             </div>
 

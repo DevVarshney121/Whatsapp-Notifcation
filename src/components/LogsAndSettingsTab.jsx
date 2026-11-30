@@ -15,7 +15,7 @@ import {
 import { formatMonthLabel } from "@/lib/months";
 
 /**
- * Tab 4: Sent WhatsApp History Logs + App Settings + Change 4-Digit PIN.
+ * Tab 4: Sent WhatsApp Activity Logs + App Settings + Change 4-Digit PIN.
  */
 export default function LogsAndSettingsTab({
   month,
@@ -67,15 +67,15 @@ export default function LogsAndSettingsTab({
       });
       const data = await res.json();
       if (!res.ok) {
-        setPinErr(data?.error || "PIN update nahi hua.");
+        setPinErr(data?.error || "Could not update PIN.");
         return;
       }
-      setPinMsg(data?.message || "PIN updated!");
+      setPinMsg(data?.message || "PIN updated successfully!");
       setCurrentPin("");
       setNewPin("");
       setTimeout(() => setPinMsg(""), 3000);
     } catch {
-      setPinErr("Network error.");
+      setPinErr("Network error. Please try again.");
     } finally {
       setPinBusy(false);
     }
@@ -88,7 +88,7 @@ export default function LogsAndSettingsTab({
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-sm font-extrabold text-slate-900">App Settings</h2>
-            <p className="text-[11px] text-slate-500">WhatsApp mode aur PG details</p>
+            <p className="text-[11px] text-slate-500">WhatsApp launch mode and PG details</p>
           </div>
           <button
             type="button"
@@ -113,7 +113,7 @@ export default function LogsAndSettingsTab({
 
         <div>
           <label className="block text-[11px] font-semibold text-slate-600 mb-1.5">
-            WhatsApp Kaise Khule?
+            How should WhatsApp open?
           </label>
           <div className="grid grid-cols-2 gap-2">
             <button
@@ -141,7 +141,7 @@ export default function LogsAndSettingsTab({
             >
               <Laptop className="w-4 h-4 mb-1" />
               <div className="text-xs font-bold">Desktop App</div>
-              <div className="text-[10px] opacity-75">Fastest (no new tabs!)</div>
+              <div className="text-[10px] opacity-75">Fastest (no new tabs)</div>
             </button>
           </div>
         </div>
@@ -172,7 +172,7 @@ export default function LogsAndSettingsTab({
           <div>
             <p className="text-xs font-bold text-slate-800">Reset {monthLabel}</p>
             <p className="text-[10px] text-slate-500">
-              Sabhi students ko is month dubara Unpaid mark karein
+              Mark all students as Unpaid again for this month
             </p>
           </div>
           {!confirmReset ? (
@@ -214,7 +214,7 @@ export default function LogsAndSettingsTab({
           <div>
             <h3 className="text-sm font-extrabold text-slate-900">Change App PIN</h3>
             <p className="text-[10px] text-slate-500">
-              Owner OTP Phone: +91 8006234586
+              Registered OTP Phone: +91 8006234586
             </p>
           </div>
         </div>
@@ -238,7 +238,7 @@ export default function LogsAndSettingsTab({
             required
             value={currentPin}
             onChange={(e) => setCurrentPin(e.target.value.replace(/\D/g, ""))}
-            placeholder="Purana PIN"
+            placeholder="Current PIN"
             className="skeuo-inset rounded-xl px-3 py-2 text-xs font-mono text-slate-900 outline-none"
           />
           <input
@@ -248,7 +248,7 @@ export default function LogsAndSettingsTab({
             required
             value={newPin}
             onChange={(e) => setNewPin(e.target.value.replace(/\D/g, ""))}
-            placeholder="Naya 4-digit PIN"
+            placeholder="New 4-digit PIN"
             className="skeuo-inset rounded-xl px-3 py-2 text-xs font-mono text-slate-900 outline-none"
           />
         </div>
@@ -273,7 +273,7 @@ export default function LogsAndSettingsTab({
 
         {logs.length === 0 ? (
           <p className="text-xs text-slate-400 text-center py-6">
-            Abhi tak koi WhatsApp reminder ya update send nahi kiya gaya.
+            No WhatsApp reminders or updates have been sent yet.
           </p>
         ) : (
           <div className="space-y-2 max-h-[340px] overflow-y-auto phone-scroll pr-1">

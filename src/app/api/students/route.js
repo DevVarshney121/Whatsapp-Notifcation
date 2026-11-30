@@ -5,12 +5,12 @@ import { cleanPhoneNumber } from "@/lib/whatsapp";
 /**
  * POST /api/students
  * Adds either 1 student ({ name, phone, room_no, monthly_fee })
- * OR multiple students at once ({ students: [...] }).
+ * or multiple students at once ({ students: [...] }).
  */
 export async function POST(request) {
   const auth = await getAuthenticatedContext();
   if (!auth) {
-    return NextResponse.json({ error: "App locked." }, { status: 401 });
+    return NextResponse.json({ error: "App is locked." }, { status: 401 });
   }
 
   const { supabase, userId } = auth;
@@ -40,7 +40,7 @@ export async function POST(request) {
 
     if (rowsToInsert.length === 0) {
       return NextResponse.json(
-        { error: "Student ka sahi Name aur kam se kam 10-digit WhatsApp Number daalein." },
+        { error: "Please enter a valid student name and at least a 10-digit WhatsApp number." },
         { status: 400 }
       );
     }
@@ -65,12 +65,12 @@ export async function POST(request) {
 
 /**
  * PATCH /api/students
- * Edits an existing student's name, phone, room_no, or monthly_fee.
+ * Updates an existing student's name, phone, room_no, or monthly_fee.
  */
 export async function PATCH(request) {
   const auth = await getAuthenticatedContext();
   if (!auth) {
-    return NextResponse.json({ error: "App locked." }, { status: 401 });
+    return NextResponse.json({ error: "App is locked." }, { status: 401 });
   }
 
   const { supabase, userId } = auth;
@@ -79,19 +79,19 @@ export async function PATCH(request) {
     const body = await request.json();
     const id = Number(body?.id);
     if (!id) {
-      return NextResponse.json({ error: "Missing student id." }, { status: 400 });
+      return NextResponse.json({ error: "Missing student ID." }, { status: 400 });
     }
 
     const updates = { updated_at: new Date().toISOString() };
     if (body.name !== undefined) {
       const name = String(body.name).trim();
-      if (!name) return NextResponse.json({ error: "Name khali nahi ho sakta." }, { status: 400 });
+      if (!name) return NextResponse.json({ error: "Student name cannot be empty." }, { status: 400 });
       updates.name = name;
     }
     if (body.phone !== undefined) {
       const phone = cleanPhoneNumber(body.phone);
       if (phone.length < 10) {
-        return NextResponse.json({ error: "Sahi 10-digit WhatsApp number daalein." }, { status: 400 });
+        return NextResponse.json({ error: "Please enter a valid 10-digit WhatsApp number." }, { status: 400 });
       }
       updates.phone = phone;
     }
@@ -128,7 +128,7 @@ export async function PATCH(request) {
 export async function DELETE(request) {
   const auth = await getAuthenticatedContext();
   if (!auth) {
-    return NextResponse.json({ error: "App locked." }, { status: 401 });
+    return NextResponse.json({ error: "App is locked." }, { status: 401 });
   }
 
   const { supabase, userId } = auth;
@@ -136,7 +136,7 @@ export async function DELETE(request) {
   const id = Number(searchParams.get("id"));
 
   if (!id) {
-    return NextResponse.json({ error: "Missing student id." }, { status: 400 });
+    return NextResponse.json({ error: "Missing student ID." }, { status: 400 });
   }
 
   const { error } = await supabase

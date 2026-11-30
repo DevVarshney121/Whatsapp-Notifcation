@@ -1,59 +1,60 @@
 # The Elite Stay PG — WhatsApp Notification Guide
 
-Yeh project aapke **PG / Hostel** ke students ko monthly fee reminders aur important updates WhatsApp par bhejne ke liye banaya gaya hai — bina Google Sheet ke, aur poora data **Supabase ("WhatsApp Notification")** database me safe rehta hai.
+This project is built to manage PG/Hostel student fees, export PDF/Image reports for the owner, and send personalized WhatsApp fee reminders and updates — without using Google Sheets. All data is securely stored in your **Supabase ("WhatsApp Notification")** database.
 
 ---
 
-## 1. App Kaise Start Karein?
-1. Is folder me **`START_APP.bat`** file par double-click karein.
-2. Browser apne aap `http://localhost:3000` par app khol dega.
-3. **Default 4-Digit PIN:** `1234` daalein.
+## 1. How to Start the App Locally
+1. Double-click **`START_APP.bat`** in this folder.
+2. Your browser will automatically open `http://localhost:3000`.
+3. **Default 4-Digit PIN:** `1234`
 
 ---
 
-## 2. PIN Kaise Change Karein?
-1. Is folder me `.env.local` file ko Notepad se kholein.
-2. `APP_PIN=1234` ki jagah apna naya 4-digit PIN likhein (jaise `APP_PIN=5678`) aur file save karein.
-3. App band karke dubara `START_APP.bat` chalayein.
+## 2. How to Change Your PIN
+* **Inside the App:** Open **History → Change App PIN** and enter your current PIN and new 4-digit PIN.
+* **Via Forgot PIN:** Tap **Forgot PIN?** on the lock screen to reset via OTP (`+91 8006234586` when `FAST2SMS_API_KEY` or `TWILIO_*` is added to Vercel) or using your `RECOVERY_CODE` environment variable.
+* **Via `.env.local` (Local):** Edit `APP_PIN=1234` in `.env.local` (if you haven't set a custom PIN inside the app yet).
 
 ---
 
-## 3. Sabhi Features Kaise Use Karein?
-- **Month Dropdown (Upar Right Side):** `📅 December 2026 ⌄` par click karke kisi bhi mahine ka record dekh sakte ho.
+## 3. Feature Guide
+- **Month Dropdown (Top Right):** Click `📅 December 2026 ⌄` to view and manage Paid/Unpaid records for any month.
 - **Fees Tab:**
-  - `+ Add` se 1 student add karein ya **Bulk Paste** se 50–100 students ek saath daalein.
-  - Har mahine `Unpaid List` aur `Submitted Fees` alag dikhegi.
-  - Jaise hi kisi student ki fee aaye, **`Mark Paid`** dabao — wo turant `Submitted Fees` list me chala jayega.
+  - Tap **`+ Add`** to add one student or **Bulk Paste** 50+ students at once.
+  - Switch between **Unpaid List** and **Submitted Fees**.
+  - Tap **`Mark Paid`** to move a student to Submitted Fees immediately.
+  - Use the **Owner Report** card to download or share a dynamic **PDF** or **Image (PNG)** containing Student Name, Phone Number, Room Number, and Monthly Fee (`Both`, `Unpaid`, or `Paid`).
 - **Fee Msg Tab:**
-  - Apna default fee reminder message likhein aur **`Save Message`** dabao.
-  - **Form / Payment Link** me apna form link daalkar `Attach Link` tick rakhein.
-  - Agar 50 students me se 10 ko alag message bhejna hai aur baaki 40 ko same, toh un 10 students ke aage **`Custom`** button dabakar unka alag message save kar do!
-  - **`Start WhatsApp Queue`** dabao — ek-ek karke sabki chat pre-filled khulegi (2–5 minute me sabko send!).
-- **Updates Tab (Important Notices):**
-  - All students ya checkbox se sirf kuch selected students ko important notice/link bhejne ke liye alag section.
+  - Write your monthly fee reminder message and click **`Save Message`**. Student names (`{name}`) are automatically inserted.
+  - Add a clickable **Form / Payment Link** and keep `Attach Link` checked.
+  - Tap **`Custom`** next to any student to give specific students a personalized message while everyone else receives the default template.
+  - Tap **`Start WhatsApp Queue`** and use **Search / Jump to Any Student** to quickly message any student without clicking Skip repeatedly.
+- **Updates Tab:**
+  - Send general announcements or important updates to all students or selected students.
 - **History Tab:**
-  - Kis student ko kab message gaya uski history aur **WhatsApp Web vs Desktop App** setting.
+  - View recent WhatsApp activity, switch between **WhatsApp Web** and **Desktop App**, change your PIN, or reset a billing month.
 
 ---
 
-## 4. Baad Me Code Change Karna Ho Toh Kahan Dekhein?
-Code bilkul simple files me divided hai:
-- **PIN aur Supabase keys:** `.env.local`
-- **WhatsApp message formatting logic:** `src/lib/whatsapp.js`
-- **Month list range:** `src/lib/months.js`
-- **Fees & Unpaid/Paid screen:** `src/components/FeesTab.jsx`
-- **Fee Msg & Updates screen:** `src/components/MessageComposerTab.jsx`
-- **WhatsApp Queue screen:** `src/components/QueueModal.jsx`
-- **Backend APIs (Database actions):** `src/app/api/...`
+## 4. Easy Code Reference
+- **PIN & Supabase Environment Variables:** `.env.local`
+- **WhatsApp Message Formatting:** `src/lib/whatsapp.js`
+- **PDF & Image Export Generator:** `src/lib/exportReport.js`
+- **Billing Month Options:** `src/lib/months.js`
+- **UI Screens:** `src/components/*.jsx`
+- **Backend API Routes:** `src/app/api/...`
 
 ---
 
-## 5. Vercel Par Live Kaise Karein?
-1. GitHub repository **`DevVarshney121/Whatsapp-Notifcation`** ko [Vercel](https://vercel.com) me **Import** karein.
-2. **Environment Variables** section me apni local `.env.local` file se yeh 5 keys copy-paste karein:
+## 5. Deploying Live on Vercel
+1. Import **`DevVarshney121/Whatsapp-Notifcation`** in [Vercel](https://vercel.com) with Framework Preset **`Next.js`**.
+2. Add these Environment Variables from your `.env.local` file:
    - `APP_PIN`
    - `SUPABASE_URL`
    - `SUPABASE_PUBLISHABLE_KEY`
    - `SUPABASE_ADMIN_EMAIL`
    - `SUPABASE_ADMIN_PASSWORD`
-3. **Deploy** par click karein — aapka mobile-style app live ho jayega!
+   - `OWNER_PHONE` (`918006234586`)
+   - Optional for Forgot PIN: `FAST2SMS_API_KEY` (for live SMS OTP) and/or `RECOVERY_CODE`
+3. Click **Deploy**. Both `vercel.json` and `.github/workflows/keep-supabase-alive.yml` automatically keep your Supabase database active so it does not pause.

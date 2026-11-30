@@ -21,8 +21,7 @@ import { buildPersonalizedMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
 import { formatMonthLabel } from "@/lib/months";
 
 /**
- * Fast WhatsApp Queue Runner with Search & Direct Jump (no 50x Skip clicking!),
- * Copy Message (for easy 5-chat WhatsApp Forward), and Desktop 5-Batch helper.
+ * Fast WhatsApp Queue Runner with Search & Direct Jump, Copy Message, and Desktop 5-Tab Batch helper.
  */
 export default function QueueModal({
   queueStudents,
@@ -116,7 +115,7 @@ export default function QueueModal({
     }
   }
 
-  // Optional Desktop Helper: Opens up to 5 pending wa.me chats at once (if popups allowed)
+  // Optional Desktop Helper: Opens up to 5 pending wa.me chats at once (if popups are allowed)
   async function handleOpenBatch5() {
     if (busy) return;
     const pendingItems = queueStudents
@@ -153,10 +152,10 @@ export default function QueueModal({
     onActionLogged?.();
     if (openedCount < pendingItems.length) {
       setBatchNote(
-        `Browser ne ${openedCount}/${pendingItems.length} tabs khole (mobile browsers multiple tabs block karte hain — 1-tap Send use karein).`
+        `Your browser opened ${openedCount} of ${pendingItems.length} tabs (mobile browsers block multiple tabs; please use 1-tap Send).`
       );
     } else {
-      setBatchNote(`${openedCount} WhatsApp chats ek saath khol di gayi hain!`);
+      setBatchNote(`${openedCount} WhatsApp chats opened in new tabs!`);
     }
 
     const remainingIdx = queueStudents.findIndex(
@@ -234,7 +233,7 @@ export default function QueueModal({
             <div className="flex items-center gap-2 text-[11px] font-semibold text-slate-500 mb-1">
               <span className="inline-flex items-center gap-1 text-emerald-700">
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                1 Queue Ready
+                1. Queue Ready
               </span>
               <span>—</span>
               <span className="inline-flex items-center gap-1 text-slate-900">
@@ -301,7 +300,7 @@ export default function QueueModal({
                     type="text"
                     value={pickerSearch}
                     onChange={(e) => setPickerSearch(e.target.value)}
-                    placeholder="Name, room ya number likhein..."
+                    placeholder="Search name, room, or phone..."
                     className="w-full bg-white rounded-xl pl-8 pr-2.5 py-1.5 text-xs text-slate-900 border border-slate-200 outline-none"
                   />
                 </div>
@@ -324,7 +323,7 @@ export default function QueueModal({
               <div className="max-h-44 overflow-y-auto phone-scroll space-y-1 pr-1">
                 {filteredQueueList.length === 0 ? (
                   <p className="text-[11px] text-slate-400 text-center py-3">
-                    Koi student match nahi hua.
+                    No matching students found.
                   </p>
                 ) : (
                   filteredQueueList.map(({ student, idx, status }) => {
@@ -346,7 +345,7 @@ export default function QueueModal({
                         <div className="min-w-0">
                           <div className="font-bold truncate">
                             {idx + 1}. {student.name}
-                            {student.room_no ? ` (Rm ${student.room_no})` : ""}
+                            {student.room_no ? ` (Room ${student.room_no})` : ""}
                           </div>
                           <div
                             className={`text-[10px] font-mono ${
@@ -389,9 +388,9 @@ export default function QueueModal({
             <div className="w-14 h-14 mx-auto rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 mb-3">
               <CheckCircle2 className="w-8 h-8" />
             </div>
-            <h3 className="text-lg font-extrabold text-slate-900">Sabhi Messages Complete!</h3>
+            <h3 className="text-lg font-extrabold text-slate-900">All Messages Complete!</h3>
             <p className="text-xs text-slate-500 mt-1 mb-5">
-              {Object.values(completedMap).filter((s) => s === "sent").length} students ko WhatsApp open kiya gaya,{" "}
+              Opened WhatsApp for {Object.values(completedMap).filter((s) => s === "sent").length} students,{" "}
               {Object.values(completedMap).filter((s) => s === "skipped").length} skipped.
             </p>
             <button
@@ -449,7 +448,7 @@ export default function QueueModal({
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="text-[11px] font-semibold text-slate-600">
-                  Message Preview:
+                  Message Preview (editable):
                 </label>
                 <div className="flex items-center gap-2">
                   {attachLink && formLink && (
@@ -461,7 +460,7 @@ export default function QueueModal({
                     type="button"
                     onClick={handleCopyMessage}
                     className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-700 bg-white border border-slate-200 px-2 py-0.5 rounded-lg hover:bg-slate-50"
-                    title="Copy message (WhatsApp me 5 logon ko forward karne ke liye)"
+                    title="Copy message to paste or forward in WhatsApp"
                   >
                     {copied ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
                     {copied ? "Copied!" : "Copy Msg"}
@@ -516,10 +515,10 @@ export default function QueueModal({
               </button>
             </div>
 
-            {/* Optional 5-Tab Batch Helper (Best on Desktop Chrome when popups allowed) */}
+            {/* Optional 5-Tab Batch Helper (Best on Desktop Chrome when popups are allowed) */}
             {total - completedCount > 1 && (
               <div className="pt-1 flex items-center justify-between gap-2 text-[11px] text-slate-500">
-                <span>Desktop browser me 5 chats ek saath open kar sakte ho:</span>
+                <span>Desktop browsers can open 5 chats at once:</span>
                 <button
                   type="button"
                   disabled={busy}

@@ -13,7 +13,7 @@ export default function PinLockScreen({ onUnlocked }) {
   const [loading, setLoading] = useState(false);
   const submittingRef = useRef(false);
 
-  // Forgot PIN modal state
+  // Forgot PIN state
   const [forgotMode, setForgotMode] = useState(false);
   const [resetMethod, setResetMethod] = useState("otp"); // "otp" | "recovery"
   const [phone, setPhone] = useState("8006234586");
@@ -40,14 +40,14 @@ export default function PinLockScreen({ onUnlocked }) {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data?.error || "Galat PIN hai.");
+        setError(data?.error || "Incorrect PIN.");
         setPin("");
         return;
       }
 
       onUnlocked();
     } catch {
-      setError("Network error. Kripya dubara try karein.");
+      setError("Network error. Please try again.");
       setPin("");
     } finally {
       setLoading(false);
@@ -96,13 +96,13 @@ export default function PinLockScreen({ onUnlocked }) {
       });
       const data = await res.json();
       if (!res.ok) {
-        setResetErr(data?.error || "OTP nahi bheja ja saka.");
+        setResetErr(data?.error || "Could not send OTP.");
         return;
       }
       setOtpSent(true);
-      setResetMsg(data?.message || "OTP bhej diya gaya hai!");
+      setResetMsg(data?.message || "OTP sent successfully!");
     } catch {
-      setResetErr("Network error.");
+      setResetErr("Network error. Please try again.");
     } finally {
       setResetBusy(false);
     }
@@ -126,10 +126,10 @@ export default function PinLockScreen({ onUnlocked }) {
       });
       const data = await res.json();
       if (!res.ok) {
-        setResetErr(data?.error || "PIN reset fail hua.");
+        setResetErr(data?.error || "Failed to reset PIN.");
         return;
       }
-      setResetMsg(data?.message || "Naya PIN set ho gaya!");
+      setResetMsg(data?.message || "New PIN has been set!");
       setOtp("");
       setRecoveryCode("");
       setNewPin("");
@@ -140,7 +140,7 @@ export default function PinLockScreen({ onUnlocked }) {
         setPin("");
       }, 1400);
     } catch {
-      setResetErr("Network error.");
+      setResetErr("Network error. Please try again.");
     } finally {
       setResetBusy(false);
     }
@@ -172,7 +172,7 @@ export default function PinLockScreen({ onUnlocked }) {
           <div>
             <h2 className="text-base font-extrabold text-slate-900">Forgot / Reset PIN</h2>
             <p className="text-[11px] text-slate-500 mt-0.5">
-              Registered owner number <strong>+91 8006234586</strong> par OTP ya Recovery Code se naya PIN set karein.
+              Set a new 4-digit PIN using an OTP sent to <strong>+91 8006234586</strong> or your Recovery Code.
             </p>
           </div>
 
@@ -219,7 +219,7 @@ export default function PinLockScreen({ onUnlocked }) {
             <>
               <form onSubmit={handleSendOtp} className="space-y-2.5">
                 <label className="block text-[11px] font-semibold text-slate-600">
-                  Owner Mobile Number
+                  Registered Owner Mobile Number
                 </label>
                 <div className="flex gap-2">
                   <input
@@ -258,7 +258,7 @@ export default function PinLockScreen({ onUnlocked }) {
                   </div>
                   <div>
                     <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                      Naya 4-Digit PIN
+                      New 4-Digit PIN
                     </label>
                     <input
                       type="password"
@@ -285,7 +285,7 @@ export default function PinLockScreen({ onUnlocked }) {
             <form onSubmit={handleResetSubmit} className="space-y-3">
               <div>
                 <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                  Recovery Code (Vercel / .env.local me set karein)
+                  Recovery Code (configured in Vercel / .env.local)
                 </label>
                 <input
                   type="password"
@@ -298,7 +298,7 @@ export default function PinLockScreen({ onUnlocked }) {
               </div>
               <div>
                 <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                  Naya 4-Digit PIN
+                  New 4-Digit PIN
                 </label>
                 <input
                   type="password"
@@ -340,7 +340,7 @@ export default function PinLockScreen({ onUnlocked }) {
           The Elite Stay PG
         </h1>
         <p className="text-xs text-slate-500 mt-1">
-          WhatsApp Notification App kholne ke liye 4-digit PIN daalein
+          Enter your 4-digit PIN to open WhatsApp Notifications
         </p>
       </div>
 
