@@ -182,7 +182,7 @@ export default function MobileAppShell({ initialAuthenticated }) {
   const composerKey = `${activeTab}-${month}-${settings?.updated_at || "init"}`;
 
   return (
-    <main className="w-full max-w-[440px] min-h-dvh sm:min-h-[840px] sm:h-[88dvh] sm:max-h-[900px] bg-gradient-to-br from-[#f8f6f0]/90 via-[#f3f0e8]/90 to-[#ece8de]/90 backdrop-blur-xl sm:rounded-[40px] sm:border-[5px] sm:border-white/85 shadow-[0_30px_75px_-16px_rgba(20,24,31,0.3),0_0_0_1px_rgba(20,24,31,0.08)] relative flex flex-col overflow-hidden">
+    <main className="w-full max-w-[440px] min-h-dvh sm:min-h-[600px] sm:h-[min(90dvh,860px)] bg-gradient-to-br from-[#f8f6f0]/90 via-[#f3f0e8]/90 to-[#ece8de]/90 backdrop-blur-xl sm:rounded-[40px] sm:border-[5px] sm:border-white/85 shadow-[0_30px_75px_-16px_rgba(20,24,31,0.3),0_0_0_1px_rgba(20,24,31,0.08)] relative flex flex-col overflow-hidden">
       {/* Subtle Animated Pastel Orbs behind Frosted Glass Cards */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden z-0">
         <div className="animate-orb-slow absolute -top-16 -left-12 w-56 h-56 rounded-full bg-emerald-300/25 blur-3xl" />
@@ -238,7 +238,7 @@ export default function MobileAppShell({ initialAuthenticated }) {
           </header>
 
           {/* Scrollable Main Content */}
-          <div className="relative z-10 flex-1 overflow-y-auto phone-scroll px-4 pt-4">
+          <div className="relative z-10 flex-1 overflow-y-auto phone-scroll px-4 pt-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:pb-24">
             {error && (
               <div className="mb-3 px-3.5 py-2.5 rounded-2xl bg-rose-50/90 backdrop-blur-md border border-rose-200 text-xs font-medium text-rose-700 animate-tab-enter">
                 {error}
@@ -322,8 +322,8 @@ export default function MobileAppShell({ initialAuthenticated }) {
             )}
           </div>
 
-          {/* Floating Dark Charcoal Bottom Dock (Inspired by Reference Images 3 & 4) */}
-          <nav className="absolute bottom-3.5 left-4 right-4 z-30">
+          {/* Floating Dark Charcoal Bottom Dock (Fixed on mobile viewport, absolute inside desktop shell) */}
+          <nav className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-3 right-3 mx-auto max-w-[412px] sm:absolute sm:bottom-3.5 sm:left-4 sm:right-4 sm:max-w-none z-40">
             <div className="skeuo-dock rounded-full p-1.5 grid grid-cols-4 gap-1">
               {navItems.map((item) => {
                 const Icon = item.icon;

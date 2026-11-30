@@ -119,7 +119,7 @@ export default function MessageComposerTab({
   });
 
   return (
-    <div className="space-y-4 pb-28">
+    <div className="space-y-4 pb-6">
       {/* Section Header Card */}
       <div className="skeuo-card rounded-[24px] p-4">
         <div className="flex items-center justify-between gap-2 mb-3">

@@ -1,0 +1,17 @@
+name: Keep Supabase Database Alive
+
+on:
+  schedule:
+    # Runs every 3 days at 08:30 UTC so Supabase free tier never pauses (7-day inactivity rule)
+    - cron: "30 8 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  keep-alive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping app health endpoint (queries Supabase DB)
+        run: |
+          TARGET_URL="${{ vars.APP_URL || 'https://app-swart-two.vercel.app' }}/api/health"
+          echo "Pinging $TARGET_URL"
+          curl --fail --show-error --silent "$TARGET_URL"

@@ -4,11 +4,13 @@ import { useState } from "react";
 import {
   CheckCircle2,
   Clock,
-  Edit3,
+  FileImage,
+  FileText,
   MessageSquare,
   Pencil,
   Search,
   Send,
+  Share2,
   Sparkles,
   Trash2,
   Undo2,
@@ -17,9 +19,10 @@ import {
 } from "lucide-react";
 import { formatMonthLabel } from "@/lib/months";
 import { buildPersonalizedMessage } from "@/lib/whatsapp";
+import { exportFeeReportImage, exportFeeReportPDF } from "@/lib/exportReport";
 
 /**
- * Tab 1: Monthly Fee Status (Unpaid List vs Submitted Fees List) + Add/Manage Students.
+ * Tab 1: Monthly Fee Status (Unpaid List vs Submitted Fees List) + Owner PDF/Image Export + Add Students.
  */
 export default function FeesTab({
   month,
@@ -35,8 +38,12 @@ export default function FeesTab({
   const [listView, setListView] = useState("unpaid"); // "unpaid" | "paid"
   const [search, setSearch] = useState("");
   const [busyId, setBusyId] = useState(null);
+  const [exportFilter, setExportFilter] = useState("both"); // "both" | "unpaid" | "paid"
+  const [exportBusy, setExportBusy] = useState("");
+  const [exportNote, setExportNote] = useState("");
 
   const monthLabel = formatMonthLabel(month);
+  const pgName = settings?.pg_name || "The Elite Stay PG";
   const unpaidStudents = students.filter((s) => s.fee_status === "unpaid");
   const paidStudents = students.filter((s) => s.fee_status === "paid");
 
@@ -69,8 +76,27 @@ export default function FeesTab({
     }
   }
 
+  async function runExport(type, shareFirst = false) {
+    if (students.length === 0 || exportBusy) return;
+    setExportBusy(`${type}-${shareFirst ? "share" : "dl"}`);
+    setExportNote("");
+    try {
+      const args = { pgName, month, monthLabel, students, filter: exportFilter, shareFirst };
+      const result =
+        type === "pdf" ? await exportFeeReportPDF(args) : await exportFeeReportImage(args);
+      if (result === "shared") setExportNote("Shared successfully!");
+      else if (result === "downloaded")
+        setExportNote(type === "pdf" ? "PDF downloaded!" : "Image downloaded!");
+      setTimeout(() => setExportNote(""), 3000);
+    } catch {
+      setExportNote("Export fail hua. Dubara try karein.");
+    } finally {
+      setExportBusy("");
+    }
+  }
+
   return (
-    <div className="space-y-3.5 pb-28">
+    <div className="space-y-3.5 pb-6">
       {/* Tactile Glass KPI Cards (Inspired by Reference Images 3 & 4) */}
       <div className="grid grid-cols-3 gap-2.5">
         <button
@@ -109,7 +135,7 @@ export default function FeesTab({
           </div>
         </button>
 
-        <div className="skeuo-card rounded-[20px] p-3 text-left">
+        <div className="skeuo-card rounded-[22px] p-3 text-left">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
             <Users className="w-3 h-3" /> Total
           </span>
@@ -122,6 +148,81 @@ export default function FeesTab({
         </div>
       </div>
 
+      {/* Owner Report Card: Export Dynamic PDF / Image (Paid + Unpaid) */}
+      {students.length > 0 && (
+        <div className="skeuo-card rounded-[22px] p-3.5 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <p className="text-xs font-extrabold text-slate-900">
+                Owner Report ({monthLabel})
+              </p>
+              <p className="text-[10px] text-slate-500">
+                Name, Number, Room & Monthly Fee PDF/Image bhejein
+              </p>
+            </div>
+            {exportNote && (
+              <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                {exportNote}
+              </span>
+            )}
+          </div>
+
+          <div className="skeuo-inset p-1 rounded-xl grid grid-cols-3 gap-1">
+            {[
+              { id: "both", label: `Both (${students.length})` },
+              { id: "unpaid", label: `Unpaid (${unpaidStudents.length})` },
+              { id: "paid", label: `Paid (${paidStudents.length})` },
+            ].map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setExportFilter(opt.id)}
+                className={`py-1.5 rounded-lg text-[11px] font-bold transition ${
+                  exportFilter === opt.id
+                    ? "bg-white text-slate-900 shadow-2xs"
+                    : "text-slate-500 hover:text-slate-800"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              disabled={Boolean(exportBusy)}
+              onClick={() => runExport("pdf", false)}
+              className="py-2 px-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200/80 text-rose-800 text-[11px] font-bold inline-flex items-center justify-center gap-1.5 transition active:scale-95"
+            >
+              <FileText className="w-3.5 h-3.5" />
+              {exportBusy === "pdf-dl" ? "..." : "PDF"}
+            </button>
+
+            <button
+              type="button"
+              disabled={Boolean(exportBusy)}
+              onClick={() => runExport("img", false)}
+              className="py-2 px-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 text-indigo-800 text-[11px] font-bold inline-flex items-center justify-center gap-1.5 transition active:scale-95"
+            >
+              <FileImage className="w-3.5 h-3.5" />
+              {exportBusy === "img-dl" ? "..." : "Image"}
+            </button>
+
+            <button
+              type="button"
+              disabled={Boolean(exportBusy)}
+              onClick={() => runExport("pdf", true)}
+              className="skeuo-dark-btn py-2 px-2.5 rounded-xl text-[11px] font-bold inline-flex items-center justify-center gap-1.5"
+              title="Share PDF directly to Owner on WhatsApp (Mobile)"
+            >
+              <Share2 className="w-3.5 h-3.5" />
+              {exportBusy === "pdf-share" ? "..." : "Share"}
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Quick 1-Click Send Fee Reminders CTA */}
       {unpaidStudents.length > 0 && (
         <div className="skeuo-card rounded-[22px] p-3.5 flex items-center justify-between gap-3">
@@ -130,7 +231,7 @@ export default function FeesTab({
               {unpaidStudents.length} Students ki {monthLabel} fee pending hai
             </p>
             <p className="text-[11px] text-slate-500 truncate">
-              2–5 min me sabko alag-alag WhatsApp message bhejein
+              Search & jump ke saath fast WhatsApp reminders bhejein
             </p>
           </div>
           <button
@@ -152,7 +253,7 @@ export default function FeesTab({
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Student name ya number search..."
+            placeholder="Student name, number ya room..."
             className="w-full skeuo-card rounded-2xl pl-9 pr-3 py-2.5 text-xs text-slate-900 outline-none focus:ring-2 focus:ring-emerald-500/30"
           />
         </div>
@@ -269,7 +370,6 @@ export default function FeesTab({
                       </span>
                     )}
 
-                    {/* Quick Icon Controls */}
                     {!isPaid && (
                       <button
                         type="button"
@@ -302,7 +402,6 @@ export default function FeesTab({
                   </div>
                 </div>
 
-                {/* 1-Click Paid / Undo Button */}
                 {isPaid ? (
                   <button
                     type="button"

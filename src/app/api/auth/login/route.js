@@ -1,40 +1,45 @@
-import crypto from "node:crypto";
 import { NextResponse } from "next/server";
-import { createSupabaseServer } from "@/lib/supabaseServer";
-
-function verifyPinSafely(submittedPin, expectedPin) {
-  const hashA = crypto.createHash("sha256").update(String(submittedPin)).digest();
-  const hashB = crypto.createHash("sha256").update(String(expectedPin)).digest();
-  return crypto.timingSafeEqual(hashA, hashB);
-}
+import {
+  createSupabaseServer,
+  hashSecret,
+  signInStatelessAdmin,
+  verifySecretHash,
+} from "@/lib/supabaseServer";
 
 /**
  * POST /api/auth/login
- * Verifies the 4-digit PIN and creates a secure backend Supabase session.
+ * Verifies the 4-digit PIN (checks Supabase custom_pin_hash first, falls back to APP_PIN env)
+ * and only sets browser session cookies when the PIN matches.
  */
 export async function POST(request) {
   try {
     const body = await request.json();
     const submittedPin = String(body?.pin || "").trim();
-    const expectedPin = String(process.env.APP_PIN || "1234").trim();
 
-    if (!submittedPin) {
-      return NextResponse.json({ error: "Please enter your 4-digit PIN." }, { status: 400 });
+    if (!/^\d{4}$/.test(submittedPin)) {
+      return NextResponse.json({ error: "4-digit PIN daalein." }, { status: 400 });
     }
 
-    if (!verifyPinSafely(submittedPin, expectedPin)) {
-      return NextResponse.json({ error: "Galat PIN hai. Kripya sahi 4-digit PIN daalein." }, { status: 401 });
+    // Check if user changed their PIN via Forgot/Change PIN (stored hashed in Supabase)
+    const { supabase: statelessClient, userId } = await signInStatelessAdmin();
+    const { data: settings } = await statelessClient
+      .from("app_settings")
+      .select("custom_pin_hash")
+      .eq("owner_id", userId)
+      .maybeSingle();
+
+    const fallbackHash = hashSecret(String(process.env.APP_PIN || "1234").trim());
+    const activePinHash = settings?.custom_pin_hash || fallbackHash;
+
+    if (!verifySecretHash(submittedPin, activePinHash)) {
+      return NextResponse.json(
+        { error: "Galat PIN hai. Kripya sahi 4-digit PIN daalein." },
+        { status: 401 }
+      );
     }
 
     const email = process.env.SUPABASE_ADMIN_EMAIL;
     const password = process.env.SUPABASE_ADMIN_PASSWORD;
-
-    if (!email || !password) {
-      return NextResponse.json(
-        { error: "Server auth credentials missing in .env.local." },
-        { status: 500 }
-      );
-    }
 
     const supabase = await createSupabaseServer();
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });

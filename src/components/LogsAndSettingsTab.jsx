@@ -3,7 +3,9 @@
 import { useState } from "react";
 import {
   Check,
+  Database,
   History,
+  KeyRound,
   Laptop,
   Lock,
   RotateCcw,
@@ -13,7 +15,7 @@ import {
 import { formatMonthLabel } from "@/lib/months";
 
 /**
- * Tab 4: Sent WhatsApp History Logs + Simple App Settings.
+ * Tab 4: Sent WhatsApp History Logs + App Settings + Change 4-Digit PIN.
  */
 export default function LogsAndSettingsTab({
   month,
@@ -28,6 +30,13 @@ export default function LogsAndSettingsTab({
   const [saving, setSaving] = useState(false);
   const [savedMsg, setSavedMsg] = useState("");
   const [confirmReset, setConfirmReset] = useState(false);
+
+  // Change PIN form state
+  const [currentPin, setCurrentPin] = useState("");
+  const [newPin, setNewPin] = useState("");
+  const [pinBusy, setPinBusy] = useState(false);
+  const [pinMsg, setPinMsg] = useState("");
+  const [pinErr, setPinErr] = useState("");
 
   const monthLabel = formatMonthLabel(month);
 
@@ -45,8 +54,35 @@ export default function LogsAndSettingsTab({
     }
   }
 
+  async function handleChangePin(e) {
+    e.preventDefault();
+    setPinBusy(true);
+    setPinMsg("");
+    setPinErr("");
+    try {
+      const res = await fetch("/api/auth/change-pin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ current_pin: currentPin, new_pin: newPin }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setPinErr(data?.error || "PIN update nahi hua.");
+        return;
+      }
+      setPinMsg(data?.message || "PIN updated!");
+      setCurrentPin("");
+      setNewPin("");
+      setTimeout(() => setPinMsg(""), 3000);
+    } catch {
+      setPinErr("Network error.");
+    } finally {
+      setPinBusy(false);
+    }
+  }
+
   return (
-    <div className="space-y-4 pb-28">
+    <div className="space-y-4 pb-6">
       {/* App Settings Card */}
       <div className="skeuo-card rounded-[24px] p-4 space-y-3.5">
         <div className="flex items-center justify-between">
@@ -116,9 +152,8 @@ export default function LogsAndSettingsTab({
               <Check className="w-3.5 h-3.5" /> {savedMsg}
             </span>
           ) : (
-            <span className="text-[11px] text-slate-400">
-              PIN change karne ke liye <code className="font-mono">.env.local</code> me{" "}
-              <code className="font-mono">APP_PIN</code> edit karein.
+            <span className="text-[11px] text-emerald-700 font-medium inline-flex items-center gap-1">
+              <Database className="w-3.5 h-3.5" /> Supabase Auto-Keep-Alive Active
             </span>
           )}
           <button
@@ -171,6 +206,61 @@ export default function LogsAndSettingsTab({
           )}
         </div>
       </div>
+
+      {/* Change 4-Digit PIN Card */}
+      <form onSubmit={handleChangePin} className="skeuo-card rounded-[24px] p-4 space-y-3">
+        <div className="flex items-center gap-2">
+          <KeyRound className="w-4 h-4 text-slate-700" />
+          <div>
+            <h3 className="text-sm font-extrabold text-slate-900">Change App PIN</h3>
+            <p className="text-[10px] text-slate-500">
+              Owner OTP Phone: +91 8006234586
+            </p>
+          </div>
+        </div>
+
+        {pinErr && (
+          <p className="text-xs font-medium text-rose-600 bg-rose-50 px-3 py-1.5 rounded-xl">
+            {pinErr}
+          </p>
+        )}
+        {pinMsg && (
+          <p className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl">
+            {pinMsg}
+          </p>
+        )}
+
+        <div className="grid grid-cols-2 gap-2.5">
+          <input
+            type="password"
+            inputMode="numeric"
+            maxLength={4}
+            required
+            value={currentPin}
+            onChange={(e) => setCurrentPin(e.target.value.replace(/\D/g, ""))}
+            placeholder="Purana PIN"
+            className="skeuo-inset rounded-xl px-3 py-2 text-xs font-mono text-slate-900 outline-none"
+          />
+          <input
+            type="password"
+            inputMode="numeric"
+            maxLength={4}
+            required
+            value={newPin}
+            onChange={(e) => setNewPin(e.target.value.replace(/\D/g, ""))}
+            placeholder="Naya 4-digit PIN"
+            className="skeuo-inset rounded-xl px-3 py-2 text-xs font-mono text-slate-900 outline-none"
+          />
+        </div>
+
+        <button
+          type="submit"
+          disabled={pinBusy}
+          className="w-full skeuo-green-btn py-2.5 rounded-full text-xs font-bold"
+        >
+          {pinBusy ? "Updating PIN..." : "Update 4-Digit PIN"}
+        </button>
+      </form>
 
       {/* WhatsApp Logs Card */}
       <div className="skeuo-card rounded-[24px] p-4">

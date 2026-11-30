@@ -139,9 +139,16 @@ export async function GET(request) {
       student_name: studentNameMap.get(log.student_id) || "Student",
     }));
 
+    // Never send PIN or OTP hashes to the frontend
+    const safeSettings = { ...settings };
+    delete safeSettings.custom_pin_hash;
+    delete safeSettings.otp_hash;
+    delete safeSettings.otp_expires_at;
+    delete safeSettings.otp_attempts;
+
     return NextResponse.json({
       month,
-      settings,
+      settings: safeSettings,
       students,
       logs,
     });
