@@ -1,0 +1,175 @@
+@import "tailwindcss";
+
+:root {
+  --bg-desk: #e9e6de;
+  --bg-phone: #f5f3ed;
+  --ink-primary: #14181f;
+  --ink-muted: #64748b;
+  --emerald-accent: #0f8a5f;
+}
+
+@theme inline {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
+}
+
+body {
+  background: radial-gradient(circle at 20% 15%, #f6f3eb 0%, #e7e3d8 55%, #dcd7ca 100%);
+  color: var(--ink-primary);
+  font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+}
+
+/* ============================================================
+   GLASS + SKEUOMORPHISM UI CLASSES (Easy to customize!)
+   ============================================================ */
+
+/* Frosted Glass Card (with subtle 3D rim highlight) */
+.skeuo-card {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(255, 255, 255, 0.58) 100%
+  );
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    0 10px 26px -10px rgba(20, 24, 31, 0.12),
+    0 2px 6px -1px rgba(20, 24, 31, 0.05),
+    inset 0 1px 1px rgba(255, 255, 255, 0.95);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms ease,
+    background 200ms ease;
+}
+
+/* Frosted Glass Inset Input / Preview Box */
+.skeuo-inset {
+  background: rgba(241, 239, 233, 0.68);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(20, 24, 31, 0.07);
+  box-shadow:
+    inset 0 2px 5px rgba(20, 24, 31, 0.05),
+    0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* Glossy Obsidian Action Pill with Soft Glow Aura (Reference Image 2) */
+.skeuo-dark-btn {
+  background: linear-gradient(180deg, #2d323e 0%, #14171d 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    0 10px 24px -4px rgba(99, 102, 241, 0.28),
+    0 6px 14px -3px rgba(15, 23, 42, 0.35),
+    inset 0 1px 1px rgba(255, 255, 255, 0.28);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms ease,
+    filter 180ms ease;
+}
+
+.skeuo-dark-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow:
+    0 14px 28px -4px rgba(99, 102, 241, 0.36),
+    0 8px 18px -4px rgba(15, 23, 42, 0.4),
+    inset 0 1px 1px rgba(255, 255, 255, 0.32);
+}
+
+.skeuo-dark-btn:active:not(:disabled) {
+  transform: scale(0.97) translateY(1px);
+}
+
+/* Glossy Emerald Glass Action Button */
+.skeuo-green-btn {
+  background: linear-gradient(180deg, #18ab75 0%, #0d7c53 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  box-shadow:
+    0 8px 18px -4px rgba(13, 124, 83, 0.4),
+    inset 0 1px 1px rgba(255, 255, 255, 0.32);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 180ms ease;
+}
+
+.skeuo-green-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.skeuo-green-btn:active:not(:disabled) {
+  transform: scale(0.97) translateY(1px);
+}
+
+/* Floating Dark Glass Bottom Dock (Reference Images 3 & 4) */
+.skeuo-dock {
+  background: rgba(24, 27, 34, 0.84);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 18px 36px -8px rgba(15, 17, 21, 0.48),
+    0 4px 12px rgba(15, 17, 21, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+/* ============================================================
+   SMOOTH SIMPLE ANIMATIONS
+   ============================================================ */
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes floatOrb {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(10px, -14px, 0) scale(1.06);
+  }
+}
+
+.animate-tab-enter {
+  animation: fadeSlideUp 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-modal-pop {
+  animation: modalPop 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-orb-slow {
+  animation: floatOrb 9s ease-in-out infinite;
+}
+
+.animate-orb-slower {
+  animation: floatOrb 13s ease-in-out infinite reverse;
+}
+
+/* Subtle custom scrollbar inside phone container */
+.phone-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.phone-scroll::-webkit-scrollbar-thumb {
+  background: rgba(20, 24, 31, 0.15);
+  border-radius: 9999px;
+}
