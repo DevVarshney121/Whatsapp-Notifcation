@@ -101,13 +101,17 @@ export async function GET(request) {
       customNoticeByStudent.set(c.student_id, c.custom_text);
     }
 
-    // Track last sent timestamps per student for fee (this month) and notice
+    // Track last sent timestamps per student for fee (this month), thanks (this month), and notice
     const lastFeeSent = new Map();
+    const lastThanksSent = new Map();
     const lastNoticeSent = new Map();
     for (const log of logsRes.data || []) {
       if (log.status !== "sent") continue;
       if (log.category === "fee" && log.billing_month === month && !lastFeeSent.has(log.student_id)) {
         lastFeeSent.set(log.student_id, log.sent_at);
+      }
+      if (log.category === "thanks" && log.billing_month === month && !lastThanksSent.has(log.student_id)) {
+        lastThanksSent.set(log.student_id, log.sent_at);
       }
       if (log.category === "notice" && !lastNoticeSent.has(log.student_id)) {
         lastNoticeSent.set(log.student_id, log.sent_at);
@@ -130,6 +134,7 @@ export async function GET(request) {
         custom_fee_msg: customFeeByStudent.get(student.id) || "",
         custom_notice_msg: customNoticeByStudent.get(student.id) || "",
         last_fee_sent_at: lastFeeSent.get(student.id) || null,
+        last_thanks_sent_at: lastThanksSent.get(student.id) || null,
         last_notice_sent_at: lastNoticeSent.get(student.id) || null,
       };
     });

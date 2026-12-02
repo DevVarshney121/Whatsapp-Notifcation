@@ -16,7 +16,12 @@ export async function POST(request) {
   try {
     const body = await request.json();
     const student_id = Number(body?.student_id);
-    const category = body?.category === "notice" ? "notice" : "fee";
+    const category =
+      body?.category === "notice"
+        ? "notice"
+        : body?.category === "thanks"
+        ? "thanks"
+        : "fee";
     const billing_month = String(body?.billing_month || "");
     const message_text = String(body?.message_text || "").trim();
     const status = body?.status === "skipped" ? "skipped" : "sent";

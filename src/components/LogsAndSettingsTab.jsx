@@ -291,10 +291,16 @@ export default function LogsAndSettingsTab({
                       className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full ${
                         log.category === "fee"
                           ? "bg-emerald-100 text-emerald-800"
+                          : log.category === "thanks"
+                          ? "bg-amber-100 text-amber-800"
                           : "bg-indigo-100 text-indigo-800"
                       }`}
                     >
-                      {log.category === "fee" ? "Fee" : "Update"}
+                      {log.category === "fee"
+                        ? "Fee"
+                        : log.category === "thanks"
+                        ? "Thanks"
+                        : "Update"}
                     </span>
                     <span
                       className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full ${

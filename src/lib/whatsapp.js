@@ -51,11 +51,20 @@ export function buildPersonalizedMessage({
   formLink = "",
   attachLink = false,
   autoPrefixName = true,
+  pgName = "The Elite Stay PG",
 }) {
   const studentName = (student?.name || "Student").trim();
   const roomNo = (student?.room_no || "").trim() || "-";
-  const feeNum = Number(student?.monthly_fee || 0);
-  const feeText = feeNum > 0 ? `₹${feeNum.toLocaleString("en-IN")}` : "pending";
+  const feeNum =
+    student?.fee_status === "paid"
+      ? Number(student?.amount_paid) || Number(student?.monthly_fee) || 0
+      : Number(student?.monthly_fee || 0);
+  const feeText =
+    feeNum > 0
+      ? `₹${feeNum.toLocaleString("en-IN")}`
+      : student?.fee_status === "paid"
+      ? "paid"
+      : "pending";
   const cleanLink = (formLink || "").trim();
 
   // If this student has an individual custom message, use it; otherwise use the saved default template
@@ -69,6 +78,7 @@ export function buildPersonalizedMessage({
     .replace(/\{room\}/gi, roomNo)
     .replace(/\{fee\}/gi, feeText)
     .replace(/\{month\}/gi, monthLabel)
+    .replace(/\{pg\}/gi, pgName)
     .replace(/\{link\}/gi, cleanLink);
 
   // Guarantee student's name appears at the top if autoPrefixName is ON and not already mentioned

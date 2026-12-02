@@ -10,6 +10,7 @@ const ALLOWED_FIELDS = [
   "notice_message_template",
   "notice_link",
   "attach_notice_link",
+  "thanks_message_template",
   "whatsapp_mode",
 ];
 

@@ -50,12 +50,27 @@ export default function QueueModal({
   const isFinished = total === 0 || index >= total;
 
   const isFeeMode = category === "fee";
+  const isThanksMode = category === "thanks";
   const monthLabel = formatMonthLabel(billingMonth);
+  const pgName = settings?.pg_name || "The Elite Stay PG";
+  const defaultThanksTemplate =
+    "Hello {name},\n\nThank you for submitting your PG Hostel fee ({fee}) for {month} (Room {room}). Your payment has been received and recorded.\n\nWarm regards,\n{pg}";
+
   const defaultTemplate = isFeeMode
     ? settings?.fee_message_template
+    : isThanksMode
+    ? settings?.thanks_message_template || defaultThanksTemplate
     : settings?.notice_message_template;
-  const formLink = isFeeMode ? settings?.fee_form_link : settings?.notice_link;
-  const attachLink = isFeeMode ? settings?.attach_fee_link : settings?.attach_notice_link;
+  const formLink = isFeeMode
+    ? settings?.fee_form_link
+    : isThanksMode
+    ? ""
+    : settings?.notice_link;
+  const attachLink = isFeeMode
+    ? settings?.attach_fee_link
+    : isThanksMode
+    ? false
+    : settings?.attach_notice_link;
   const whatsappMode = settings?.whatsapp_mode || "web";
 
   function getMessageForStudent(student) {
@@ -63,11 +78,16 @@ export default function QueueModal({
     return buildPersonalizedMessage({
       student,
       defaultTemplate,
-      customText: isFeeMode ? student.custom_fee_msg : student.custom_notice_msg,
+      customText: isFeeMode
+        ? student.custom_fee_msg
+        : isThanksMode
+        ? ""
+        : student.custom_notice_msg,
       monthLabel,
       formLink,
       attachLink,
       autoPrefixName: settings?.auto_prefix_name !== false,
+      pgName,
     });
   }
 
@@ -102,7 +122,7 @@ export default function QueueModal({
         body: JSON.stringify({
           student_id: current.id,
           category,
-          billing_month: isFeeMode ? billingMonth : "",
+          billing_month: isFeeMode || isThanksMode ? billingMonth : "",
           message_text: editableDraft,
           status,
         }),
@@ -141,7 +161,7 @@ export default function QueueModal({
         body: JSON.stringify({
           student_id: s.id,
           category,
-          billing_month: isFeeMode ? billingMonth : "",
+          billing_month: isFeeMode || isThanksMode ? billingMonth : "",
           message_text: msg,
           status: "sent",
         }),
@@ -244,7 +264,11 @@ export default function QueueModal({
               </span>
             </div>
             <h2 className="text-base font-extrabold text-slate-900">
-              {isFeeMode ? `Fee Reminder Queue (${monthLabel})` : "Important Update Queue"}
+              {isFeeMode
+                ? `Fee Reminder Queue (${monthLabel})`
+                : isThanksMode
+                ? `Thank You Queue (${monthLabel})`
+                : "Important Update Queue"}
             </h2>
           </div>
 

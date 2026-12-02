@@ -10,6 +10,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { getCurrentMonthKey } from "@/lib/months";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import PinLockScreen from "./PinLockScreen";
 import MonthDropdown from "./MonthDropdown";
 import FeesTab from "./FeesTab";
@@ -165,6 +166,29 @@ export default function MobileAppShell({ initialAuthenticated }) {
     }
   }
 
+  async function handleSendThanksOne(student, messageText) {
+    const mode = settings?.whatsapp_mode || "web";
+    const url = buildWhatsAppUrl(student.phone, messageText, mode);
+    if (url) {
+      window.open(url, mode === "desktop" ? "_self" : "_blank", "noopener,noreferrer");
+    }
+
+    const res = await fetch("/api/logs", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        student_id: student.id,
+        category: "thanks",
+        billing_month: month,
+        message_text: messageText,
+        status: "sent",
+      }),
+    });
+    if (res.ok) {
+      await refreshDashboard(month);
+    }
+  }
+
   async function handleLockApp() {
     await fetch("/api/auth/logout", { method: "POST" });
     setAuthenticated(false);
@@ -262,6 +286,8 @@ export default function MobileAppShell({ initialAuthenticated }) {
                     onEditStudent={(student) => setStudentModal({ mode: "edit", student })}
                     onDeleteStudent={handleDeleteStudent}
                     onTogglePayment={handleTogglePayment}
+                    onSaveSettings={handleSaveSettings}
+                    onSendThanksOne={handleSendThanksOne}
                     onStartFeeQueue={(list, category) =>
                       setQueueModal({ students: list, category })
                     }

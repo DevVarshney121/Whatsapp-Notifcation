@@ -2,12 +2,17 @@
 
 import { useState } from "react";
 import {
+  Check,
+  CheckCheck,
   CheckCircle2,
   Clock,
+  Edit3,
   FileImage,
   FileText,
+  HeartHandshake,
   MessageSquare,
   Pencil,
+  Save,
   Search,
   Send,
   Share2,
@@ -32,12 +37,24 @@ export default function FeesTab({
   onEditStudent,
   onDeleteStudent,
   onTogglePayment,
+  onSaveSettings,
+  onSendThanksOne,
   onStartFeeQueue,
   onOpenCustomModal,
 }) {
+  const defaultThanksTemplate =
+    "Hello {name},\n\nThank you for submitting your PG Hostel fee ({fee}) for {month} (Room {room}). Your payment has been received and recorded.\n\nWarm regards,\n{pg}";
+
   const [listView, setListView] = useState("unpaid"); // "unpaid" | "paid"
   const [search, setSearch] = useState("");
   const [busyId, setBusyId] = useState(null);
+  const [thanksBusyId, setThanksBusyId] = useState(null);
+  const [editingThanks, setEditingThanks] = useState(false);
+  const [thanksDraft, setThanksDraft] = useState(
+    settings?.thanks_message_template || defaultThanksTemplate
+  );
+  const [savingThanks, setSavingThanks] = useState(false);
+  const [thanksSavedMsg, setThanksSavedMsg] = useState("");
   const [exportFilter, setExportFilter] = useState("both"); // "both" | "unpaid" | "paid"
   const [exportBusy, setExportBusy] = useState("");
   const [exportNote, setExportNote] = useState("");
@@ -73,6 +90,39 @@ export default function FeesTab({
       await onTogglePayment(student, nextStatus);
     } finally {
       setBusyId(null);
+    }
+  }
+
+  async function handleSaveThanksTemplate() {
+    if (!onSaveSettings) return;
+    setSavingThanks(true);
+    setThanksSavedMsg("");
+    const ok = await onSaveSettings({ thanks_message_template: thanksDraft });
+    setSavingThanks(false);
+    if (ok) {
+      setThanksSavedMsg("Saved!");
+      setEditingThanks(false);
+      setTimeout(() => setThanksSavedMsg(""), 2500);
+    }
+  }
+
+  async function handleSendThanksClick(student) {
+    if (!onSendThanksOne) return;
+    setThanksBusyId(student.id);
+    try {
+      const msg = buildPersonalizedMessage({
+        student,
+        defaultTemplate: settings?.thanks_message_template || thanksDraft || defaultThanksTemplate,
+        customText: "",
+        monthLabel,
+        formLink: "",
+        attachLink: false,
+        autoPrefixName: settings?.auto_prefix_name !== false,
+        pgName,
+      });
+      await onSendThanksOne(student, msg);
+    } finally {
+      setThanksBusyId(null);
     }
   }
 
@@ -293,6 +343,92 @@ export default function FeesTab({
         </button>
       </div>
 
+      {/* Submitted Fees Only: Thank-You Message Bar (1-by-1 or Queue) */}
+      {listView === "paid" && paidStudents.length > 0 && (
+        <div className="skeuo-card rounded-[22px] p-3.5 space-y-2.5 animate-tab-enter">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0">
+                <HeartHandshake className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-extrabold text-slate-900 truncate">
+                  Fee Receipt / Thank You ({monthLabel})
+                </p>
+                <p className="text-[10px] text-slate-500 truncate">
+                  Send &quot;Thanks for submitting fees&quot; one by one
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  setThanksDraft(settings?.thanks_message_template || defaultThanksTemplate);
+                  setEditingThanks((prev) => !prev);
+                }}
+                className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700 inline-flex items-center gap-1"
+              >
+                <Edit3 className="w-3 h-3" />
+                {editingThanks ? "Close" : "Edit Msg"}
+              </button>
+              <button
+                type="button"
+                onClick={() => onStartFeeQueue(paidStudents, "thanks")}
+                className="skeuo-dark-btn px-3 py-1.5 rounded-full text-[11px] font-bold inline-flex items-center gap-1"
+              >
+                <Send className="w-3 h-3" />
+                Queue ({paidStudents.length})
+              </button>
+            </div>
+          </div>
+
+          {thanksSavedMsg && (
+            <p className="text-[11px] font-semibold text-emerald-700 inline-flex items-center gap-1">
+              <Check className="w-3.5 h-3.5" /> Thank-you message {thanksSavedMsg.toLowerCase()}
+            </p>
+          )}
+
+          {editingThanks && (
+            <div className="pt-2 border-t border-slate-200/70 space-y-2 animate-tab-enter">
+              <textarea
+                rows={4}
+                value={thanksDraft}
+                onChange={(e) => setThanksDraft(e.target.value)}
+                placeholder="Write your thank-you message..."
+                className="w-full skeuo-inset rounded-xl p-2.5 text-xs text-slate-900 outline-none focus:ring-2 focus:ring-emerald-500/30"
+              />
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex flex-wrap gap-1">
+                  {["{name}", "{month}", "{fee}", "{room}", "{pg}"].map((tag) => (
+                    <button
+                      key={tag}
+                      type="button"
+                      onClick={() =>
+                        setThanksDraft((prev) => `${prev}${prev.endsWith(" ") || !prev ? "" : " "}${tag}`)
+                      }
+                      className="text-[10px] font-mono bg-slate-100 hover:bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded-md"
+                    >
+                      +{tag}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  disabled={savingThanks}
+                  onClick={handleSaveThanksTemplate}
+                  className="skeuo-green-btn px-3.5 py-1.5 rounded-full text-[11px] font-bold inline-flex items-center gap-1"
+                >
+                  <Save className="w-3 h-3" />
+                  {savingThanks ? "Saving..." : "Save"}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Student Cards List */}
       {filteredList.length === 0 ? (
         <div className="skeuo-card rounded-[24px] p-8 text-center">
@@ -357,10 +493,15 @@ export default function FeesTab({
                     )}
                   </p>
 
-                  <div className="flex items-center gap-2 mt-1.5 text-[10px] text-slate-400">
+                  <div className="flex items-center gap-2 mt-1.5 text-[10px] text-slate-400 flex-wrap">
                     {isPaid && student.paid_at && (
                       <span className="text-emerald-700 font-semibold">
                         Paid on {new Date(student.paid_at).toLocaleDateString("en-IN")}
+                      </span>
+                    )}
+                    {isPaid && student.last_thanks_sent_at && (
+                      <span className="text-amber-700 font-semibold inline-flex items-center gap-0.5">
+                        <CheckCheck className="w-3 h-3" /> Thanked
                       </span>
                     )}
                     {!isPaid && student.last_fee_sent_at && (
@@ -403,15 +544,31 @@ export default function FeesTab({
                 </div>
 
                 {isPaid ? (
-                  <button
-                    type="button"
-                    disabled={isBusy}
-                    onClick={() => handlePaymentClick(student, "unpaid")}
-                    className="shrink-0 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-bold text-slate-600 inline-flex items-center gap-1"
-                  >
-                    <Undo2 className="w-3.5 h-3.5" />
-                    {isBusy ? "..." : "Mark Unpaid"}
-                  </button>
+                  <div className="shrink-0 flex flex-col items-end gap-1.5">
+                    <button
+                      type="button"
+                      disabled={thanksBusyId === student.id}
+                      onClick={() => handleSendThanksClick(student)}
+                      className="skeuo-green-btn px-3 py-1.5 rounded-xl text-[11px] font-bold inline-flex items-center gap-1"
+                      title="Send Thank You message on WhatsApp"
+                    >
+                      <Send className="w-3 h-3" />
+                      {thanksBusyId === student.id
+                        ? "..."
+                        : student.last_thanks_sent_at
+                        ? "Resend Thanks"
+                        : "Send Thanks"}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={() => handlePaymentClick(student, "unpaid")}
+                      className="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[10px] font-bold text-slate-500 inline-flex items-center gap-1"
+                    >
+                      <Undo2 className="w-3 h-3" />
+                      {isBusy ? "..." : "Mark Unpaid"}
+                    </button>
+                  </div>
                 ) : (
                   <button
                     type="button"
